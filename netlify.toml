@@ -1,10 +1,13 @@
 # Configuration Netlify du site PLAQUE PRO (le projet est à la racine du dépôt : aucun « Base directory » à définir).
 [build]
   command = "npm run build"
+  publish = ".next"
 
 [build.environment]
   # Node ≥ 22 requis (voir "engines" dans package.json)
   NODE_VERSION = "22"
 
-# Le plugin « Next.js Runtime » de Netlify est détecté automatiquement (route /api/quote dynamique).
-# Ne pas définir de dossier de publication : le runtime gère .next.
+# Plugin « Next.js Runtime » déclaré explicitement (route /api/quote dynamique).
+# Sans cette déclaration, le déploiement par upload échouait (exit code 2).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
