@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; background: #090b0e; }
+  body { @apply bg-midnight font-sans text-[1.0625rem] leading-relaxed text-white antialiased; }
+  ::selection { background: #c7f36b; color: #090b0e; }
+  :focus-visible { outline: 3px solid #c7f36b; outline-offset: 3px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8; }
+  .section { @apply relative py-24 sm:py-32; }
+  .eyebrow { @apply text-sm font-bold uppercase tracking-[0.18em] text-lime; }
+  /* Transition entre sections : filet lumineux + halo discret en haut de section */
+  .section-edge::before {
+    content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(199, 243, 107, 0.45), transparent);
+  }
+  .section-edge::after {
+    content: ""; position: absolute; inset-inline: 0; top: 0; height: 220px; pointer-events: none;
+    background: radial-gradient(60% 100% at 50% 0%, rgba(199, 243, 107, 0.07), transparent 70%);
+  }
+}
+
+/* FAQ native <details> : icône + / − et apparition douce du contenu */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-icon-v { opacity: 0; }
+details[open] > p { animation: faq-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Reflet qui balaie une plaque (au survol de la carte, ou en boucle lente dans le hero) */
+@keyframes sheen { from { transform: translateX(-160%); } to { transform: translateX(320%); } }
+.plate-sheen { transform-box: fill-box; transform: translateX(-160%); }
+.group:hover .plate-sheen, .plate-sheen-loop { animation: sheen 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.plate-sheen-loop { animation: sheen 6.5s cubic-bezier(0.22, 1, 0.36, 1) 2.2s infinite; }
+
+/* Bouton : reflet qui traverse au survol */
+.btn-shine::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: inset-inline-start 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-shine:hover::after { inset-inline-start: 130%; }
+
+/* Succès du formulaire : tracé de la coche */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.check-draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 0.6s 0.15s ease-out forwards; }
+
+/* Arabe : pas d'interlettrage (il casse la liaison des lettres), interligne plus ample. */
+[dir="rtl"] body { line-height: 1.8; }
+[dir="rtl"] * { letter-spacing: 0 !important; text-transform: none !important; }
+[dir="rtl"] h1, [dir="rtl"] h2 { line-height: 1.35; }
+
+/* Animations d'entrée du hero en CSS pur : elles démarrent au premier affichage, sans attendre l'hydratation JS. */
+/* Démarrent déjà visibles (opacité partielle) : le navigateur peut les compter comme éléments principaux (LCP). */
+@keyframes rise { from { opacity: 0.45; transform: translateY(var(--rise-y, 16px)); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@keyframes line-up { from { opacity: 0.4; transform: translateY(45%); } to { opacity: 1; transform: none; } }
+.line-up { animation: line-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 1.2s ease var(--d, 0s) both; }
+
+/* ── Logo de fin de vidéo : révélation cinématographique ── */
+.hero-logo { overflow: visible; filter: drop-shadow(0 0 0 rgba(199, 243, 107, 0)); transition: filter 1.4s ease; }
+.hero-logo[data-on="true"] { filter: drop-shadow(0 0 20px rgba(199, 243, 107, 0.32)); }
+.hl-part { opacity: 0; transform-box: fill-box; transform-origin: center; transform: translateY(8px) scale(0.985); filter: blur(7px);
+  transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease; }
+.hero-logo[data-on="true"] .hl-part { opacity: 1; transform: none; filter: blur(0);
+  transition: opacity 0.8s ease var(--hl-d, 0s), transform 1s cubic-bezier(0.22, 1, 0.36, 1) var(--hl-d, 0s), filter 0.9s ease var(--hl-d, 0s); }
+.hl-sym { --hl-d: 0s; } .hl-plaque { --hl-d: 0.2s; } .hl-pro { --hl-d: 0.45s; }
+.hl-outline { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.4s ease; }
+.hero-logo[data-on="true"] .hl-outline { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.hl-glow { opacity: 0; }
+.hero-logo[data-on="true"] .hl-glow { animation: hl-flash 2s ease-out 0.4s both; }
+@keyframes hl-flash { 0% { opacity: 0; } 35% { opacity: 0.9; } 100% { opacity: 0.3; } }
+.hl-sweep { transform-box: fill-box; transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+.hero-logo[data-on="true"] .hl-sweep { animation: hl-sweep 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both; }
+@keyframes hl-sweep { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 1; } 100% { transform: translateX(560%) skewX(-18deg); opacity: 1; } }
+/* Repli sans mouvement : logo fixe, lisible */
+.hero-logo[data-static="true"] .hl-part { opacity: 1; transform: none; filter: none; transition: none; }
+.hero-logo[data-static="true"] .hl-outline { stroke-dashoffset: 0; transition: none; }
+.hero-logo[data-static="true"] .hl-glow { animation: none; opacity: 0.28; }
+.hero-logo[data-static="true"] .hl-sweep { display: none; }
+
+/* Vidéo : fondu entre l'affiche et la 1re image */
+.hero-video { transition: opacity 0.6s ease; }
+
+/* Texte secondaire du hero : masqué sur les écrans bas pour ne jamais couvrir la plaque dans la vidéo */
+@media (min-width: 1024px) and (max-height: 940px) { .hero-sub { display: none; } }
+@media (min-width: 1024px) and (max-height: 800px) { #hero-title { font-size: 2.9rem; } .hero-eyebrow { display: none !important; } }
