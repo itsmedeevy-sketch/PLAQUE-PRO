@@ -84,7 +84,7 @@ test("langues et chemins", () => { assert.equal(homePath("fr"), "/"); assert.equ
 // ───────────── Offre confirmée : 283 DH la paire (Casablanca) ─────────────
 import { OFFER, LOGISTICS } from "../lib/config.ts";
 
-const CLAIMS = /gratuit|offert|garanti|sans frais|à vie|illimit|مجاني|ضمان|بدون مصاريف/i;
+const CLAIMS = /offert|garanti|sans frais|à vie|illimit|ضمان|بدون مصاريف/i;
 
 test("offre : 283 DH, une seule source de vérité", () => {
   assert.equal(OFFER.price, 283);
@@ -97,29 +97,40 @@ test("offre : 283 DH, une seule source de vérité", () => {
 });
 test("hero : libellés et message WhatsApp exacts (FR)", () => {
   assert.equal(fr.hero.primary, "Commander ma paire — 283 DH");
-  assert.equal(fr.hero.support, "Livraison et installation incluses à Casablanca.");
-  assert.equal(fr.whatsapp.offer, "Bonjour PLAQUE PRO, je souhaite commander une paire de plaques marocaines à 283 DH avec livraison et installation à Casablanca.");
+  assert.equal(fr.hero.support, "À Casablanca : livraison et installation gratuites. Hors Casablanca : livraison gratuite.");
+  assert.equal(fr.whatsapp.offer, "Bonjour PLAQUE PRO, je souhaite commander une paire de plaques marocaines à 283 DH avec livraison et installation gratuites à Casablanca.");
 });
 test("offre : contenu inclus = exactement les 4 éléments confirmés", () => {
   assert.deepEqual(fr.offer.items, ["1 plaque d'immatriculation marocaine avant", "1 plaque d'immatriculation marocaine arrière", "Livraison à l'adresse du client à Casablanca", "Installation professionnelle"]);
   assert.equal(ar.offer.items.length, 4);
   assert.ok(fr.offer.items[2].includes("Casablanca") && ar.offer.items[2].includes("الدار البيضاء"));
 });
-test("hors Casablanca : aucun prix, aucune inclusion sous-entendue, renvoi vers le contact", () => {
-  for (const d of [fr, ar]) {
-    assert.ok(!/\d/.test(d.offer.outsideText), "chiffre hors Casablanca");
-    assert.ok(!/inclus|incluses|مشمول/.test(d.offer.outsideText), "inclusion sous-entendue");
-    assert.ok(!/\d/.test(d.whatsapp.outside), "chiffre dans le message hors Casablanca");
+test("hors Casablanca : livraison gratuite seulement, l'installation n'est JAMAIS mentionnée", () => {
+  const INSTALL = /install|pose\b|montage|تركيب/i;
+  for (const [lang, d] of [["fr", fr], ["ar", ar]] as const) {
+    assert.ok(!INSTALL.test(d.offer.outsideText), `outsideText ${lang}`);
+    assert.ok(!INSTALL.test(d.whatsapp.outside), `whatsapp.outside ${lang}`);
+    assert.ok(!INSTALL.test(d.offer.ctaOutside), `ctaOutside ${lang}`);
+    assert.ok(!INSTALL.test(d.offer.outsideTitle), `outsideTitle ${lang}`);
+    assert.ok(/gratuit|مجاني/.test(d.offer.outsideText) && /gratuit|مجاني/.test(d.whatsapp.outside), `gratuit ${lang}`);
+    // toute phrase qui parle de « hors / خارج Casablanca » ne contient aucune mention d'installation
+    const outsideRe = lang === "fr" ? /Hors Casablanca[^.]*\./gi : /خارج الدار البيضاء[^.]*\./g;
+    for (const [p, t] of strings(d)) for (const m of t.matchAll(outsideRe)) assert.ok(!INSTALL.test(m[0]), `${lang}${p} : ${m[0]}`);
   }
-  assert.equal(fr.offer.outsideText, "Contactez-nous pour le tarif de livraison et d'installation.");
+  assert.equal(fr.offer.outsideText, "Livraison gratuite également.");
 });
+test("Casablanca : livraison ET installation gratuites, incluses dans le prix", () => {
+  assert.match(fr.offer.casaText, /livraison et installation gratuites, incluses dans le prix/);
+  assert.match(ar.offer.casaText, /التوصيل والتركيب مجانيان ومشمولان في الثمن/);
+});
+
 test("aucune promesse non confirmée dans les textes de l'offre, de la FAQ et des étapes", () => {
   for (const d of [fr, ar]) for (const [p, s] of strings({ o: d.offer, h: d.hero, f: d.faq, st: d.steps, m: d.models, w: d.whatsapp })) assert.ok(!CLAIMS.test(s), `${p} : ${s}`);
 });
 test("FAQ tarifs et livraison : limite Casablanca explicite, hors Casablanca → contact", () => {
   for (const [lang, d] of [["fr", fr], ["ar", ar]] as const) {
     const faq = getFaq(lang);
-    const city = lang === "fr" ? /Hors Casablanca, contactez-nous/ : /خارج الدار البيضاء، تواصلوا معنا/;
+    const city = lang === "fr" ? /Hors Casablanca, la livraison est également gratuite\./ : /خارج الدار البيضاء، التوصيل مجاني أيضًا\./;
     assert.ok(faq[3].a.includes("283") && city.test(faq[3].a), `tarifs ${lang}`);
     assert.ok(city.test(faq[5].a), `ville ${lang}`);
     assert.ok(!/retrait|pose|الاستلام|التركيب أو/i.test(faq[5].a.replace(/التركيب الاحترافي/g, "")), `retrait non confirmé ${lang}`);
@@ -128,8 +139,8 @@ test("FAQ tarifs et livraison : limite Casablanca explicite, hors Casablanca →
 test("livraison : confirmée pour Casablanca seulement, retrait non confirmé", () => {
   assert.equal(LOGISTICS.pickup.confirmed, false);
   assert.equal(LOGISTICS.delivery.confirmed, true);
-  assert.ok(LOGISTICS.delivery.details.fr.startsWith("Casablanca :") && LOGISTICS.delivery.details.fr.includes("Hors Casablanca : contactez-nous"));
-  assert.ok(LOGISTICS.delivery.details.ar.includes("خارج الدار البيضاء: تواصلوا معنا"));
+  assert.ok(LOGISTICS.delivery.details.fr.startsWith("Casablanca :") && LOGISTICS.delivery.details.fr.endsWith("Hors Casablanca : livraison gratuite."));
+  assert.ok(LOGISTICS.delivery.details.ar.endsWith("خارج الدار البيضاء: التوصيل مجاني."));
 });
 test("navigation : « Tarif » ajouté, 6 liens dans les deux langues", () => { assert.equal(fr.nav.length, 6); assert.equal(ar.nav.length, 6); assert.equal(fr.nav[1], "Tarif"); });
 

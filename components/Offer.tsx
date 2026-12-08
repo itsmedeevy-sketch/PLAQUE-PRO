@@ -8,8 +8,8 @@ import { PlateGlyph, Swoosh } from "./OfferArt";
 
 /**
  * Offre principale confirmée : la paire de plaques à 283 DH (370 DH avec le support standard) (fond blanc pur #FFFFFF).
- * Casablanca : livraison à l'adresse du client + installation professionnelle incluses.
- * Hors Casablanca : AUCUN prix, AUCUNE inclusion sous-entendue → renvoi vers WhatsApp.
+ * Casablanca : livraison + installation professionnelle gratuites, incluses dans le prix.
+ * Hors Casablanca : livraison gratuite (l'installation n'y est jamais mentionnée).
  * Palette de la section : blanc, graphite #20252B, vert électrique #B7F000 (le vert n'est jamais utilisé en texte sur blanc).
  */
 export default function Offer({ lang }: { lang: Lang }) {
@@ -100,7 +100,7 @@ export default function Offer({ lang }: { lang: Lang }) {
           </Reveal>
         </div>
 
-        {/* Casablanca (inclus) ≠ hors Casablanca (aucun prix, nous contacter) : jamais mélangés */}
+        {/* Casablanca (livraison + installation) ≠ hors Casablanca (livraison seulement) : jamais mélangés */}
         <Reveal delay={0.1} className="mt-6">
           <div className="grid gap-6 lg:grid-cols-12">
             <div data-testid="offer-casa" className="relative flex flex-col overflow-hidden rounded-3xl border-2 border-[#B7F000] bg-[#B7F000]/[0.16] p-6 sm:p-8 lg:col-span-7">

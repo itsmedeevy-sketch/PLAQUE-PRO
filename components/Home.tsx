@@ -42,7 +42,7 @@ export default function Home({ lang }: { lang: Lang }) {
           name: lang === "ar" ? "زوج لوحات الترقيم" : "La paire de plaques (avant + arrière)",
           price: String(OFFER.price),
           priceCurrency: "MAD",
-          areaServed: { "@type": "City", name: lang === "ar" ? "الدار البيضاء" : "Casablanca" },
+          areaServed: { "@type": "Country", name: lang === "ar" ? "المغرب" : "Maroc" },
           description: t.offer.casaText,
         },
         hasOfferCatalog: {

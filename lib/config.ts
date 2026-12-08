@@ -60,8 +60,8 @@ export const PRICING = {
 
 /**
  * OFFRE PRINCIPALE CONFIRMÉE : la paire de plaques (1 avant + 1 arrière).
- * Inclus À CASABLANCA UNIQUEMENT : livraison à l'adresse du client et installation professionnelle.
- * Hors Casablanca : AUCUN prix n'est affiché ni sous-entendu (le site renvoie vers WhatsApp).
+ * Casablanca : livraison à l'adresse du client ET installation professionnelle, gratuites, incluses dans le prix.
+ * Hors Casablanca : livraison gratuite UNIQUEMENT. Ne JAMAIS mentionner l'installation hors Casablanca (ni disponible, ni indisponible).
  * N'ajouter ici aucun service, délai ou garantie qui n'ait pas été confirmé.
  */
 export const OFFER = {
@@ -81,8 +81,8 @@ export const LOGISTICS = {
   delivery: {
     confirmed: true,
     details: {
-      fr: `Casablanca : livraison à l'adresse du client et installation professionnelle, incluses dans l'offre à ${OFFER.price} ${OFFER.currency} la paire. Hors Casablanca : contactez-nous pour le tarif de livraison et d'installation.`,
-      ar: `الدار البيضاء: التوصيل إلى عنوان الزبون والتركيب الاحترافي مشمولان في عرض ${OFFER.price} درهم للزوج. خارج الدار البيضاء: تواصلوا معنا لمعرفة ثمن التوصيل والتركيب.`,
+      fr: `Casablanca : livraison à l'adresse du client et installation professionnelle, gratuites et incluses dans le prix de ${OFFER.price} ${OFFER.currency} la paire. Hors Casablanca : livraison gratuite.`,
+      ar: `الدار البيضاء: التوصيل إلى عنوان الزبون والتركيب الاحترافي مجانيان ومشمولان في ثمن ${OFFER.price} درهم للزوج. خارج الدار البيضاء: التوصيل مجاني.`,
     },
     zones: { fr: [] as string[], ar: [] as string[] },
   },

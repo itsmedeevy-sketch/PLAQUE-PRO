@@ -39,7 +39,7 @@ test("messages WhatsApp : bons choix et prix exact (FR)", () => {
   assert.match(none, /Formule : Paire de plaques seule/);
   assert.match(none, /Paire de plaques \(avant \+ arrière\) : 283 DH/);
   assert.match(none, /Total : 283 DH/);
-  assert.match(none, /Livraison et installation à Casablanca : incluses dans le prix/);
+  assert.match(none, /Livraison gratuite\. À Casablanca : installation également gratuite, incluse dans le prix\./);
   const std = buildConfigMessage("fr", { support: "standard", brand: "" });
   assert.match(std, /Paire de supports standard \(2 supports\) : \+87 DH/);
   assert.match(std, /Total : 370 DH/);
@@ -70,11 +70,12 @@ test("les prix sont toujours exprimés par paire complète (FR et AR)", () => {
   }
 });
 
-test("livraison et installation incluses dans le prix, sans supplément ajouté", () => {
+test("livraison et installation gratuites à Casablanca, livraison gratuite ailleurs (sans mention d'installation hors Casablanca)", () => {
   for (const lang of ["fr", "ar"] as const) {
     const t = getDict(lang);
-    assert.match(t.config.delivery, lang === "fr" ? /incluses dans le prix, sans supplément/ : /مشمولان في الثمن دون أي زيادة/);
-    assert.match(t.whatsapp.config.deliveryLine, lang === "fr" ? /incluses dans le prix/ : /مشمولان في الثمن/);
-    assert.match(t.faq.items[3].a, lang === "fr" ? /incluses dans le prix, sans supplément/ : /مشمولان في الثمن دون أي زيادة/);
+    const casa = lang === "fr" ? /Casablanca : livraison et installation gratuites, incluses dans le prix, sans supplément\. Hors Casablanca : livraison gratuite\./ : /في الدار البيضاء: التوصيل والتركيب مجانيان ومشمولان في الثمن دون أي زيادة\. خارج الدار البيضاء: التوصيل مجاني\./;
+    assert.match(t.config.delivery, casa);
+    assert.match(t.whatsapp.config.deliveryLine, lang === "fr" ? /Livraison gratuite\. À Casablanca/ : /التوصيل مجاني\. في الدار البيضاء/);
+    assert.match(t.faq.items[3].a, lang === "fr" ? /gratuites, incluses dans le prix, sans supplément\. Hors Casablanca, la livraison est également gratuite/ : /مجانيان ومشمولان في الثمن دون أي زيادة\. خارج الدار البيضاء، التوصيل مجاني أيضًا/);
   }
 });
