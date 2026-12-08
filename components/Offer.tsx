@@ -57,6 +57,7 @@ export default function Offer({ lang }: { lang: Lang }) {
                 </p>
                 <Swoosh className="mt-2 h-5 w-full max-w-sm rtl:-scale-x-100" width={6} />
                 <p className="mt-4 text-lg font-bold text-white/90" data-testid="offer-support-price">{o.withSupport}</p>
+                <p className="mt-1 text-base text-white/70" data-testid="offer-support-extra">{o.supportsNote}</p>
                 <div className="mt-auto flex flex-wrap gap-3 pt-9">
                   <Cta href={whatsappUrl(waMessages(lang).offer)} id="offer_order" className="w-full sm:w-auto">{o.cta}</Cta>
                   <Cta href="#configurateur" id="offer_config" variant="outline" arrow className="w-full sm:w-auto">{o.ctaConfig}</Cta>

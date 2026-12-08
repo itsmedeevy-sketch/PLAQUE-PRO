@@ -71,6 +71,6 @@ export function buildConfigMessage(lang: Lang, sel: Selection): string {
     lines.push(q.pending ? `${w.customPending}` : `${w.customLabel} : +${money(q.supportExtra!, cur)}`);
   }
   lines.push(q.total === null ? `${w.totalLabel} : ${money(q.plate, cur)} + ${w.pendingTotal}` : `${w.totalLabel} : ${money(q.total, cur)}`);
-  lines.push("", w.outro);
+  lines.push("", w.deliveryLine, w.outro);
   return lines.join("\n");
 }

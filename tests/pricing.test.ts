@@ -36,15 +36,17 @@ test("marques proposées et saisie libre", () => {
 
 test("messages WhatsApp : bons choix et prix exact (FR)", () => {
   const none = buildConfigMessage("fr", { support: "none", brand: "" });
-  assert.match(none, /Formule : Plaque seule/);
+  assert.match(none, /Formule : Paire de plaques seule/);
+  assert.match(none, /Paire de plaques \(avant \+ arrière\) : 283 DH/);
   assert.match(none, /Total : 283 DH/);
+  assert.match(none, /Livraison et installation à Casablanca : incluses dans le prix/);
   const std = buildConfigMessage("fr", { support: "standard", brand: "" });
-  assert.match(std, /Support standard : \+87 DH/);
+  assert.match(std, /Paire de supports standard \(2 supports\) : \+87 DH/);
   assert.match(std, /Total : 370 DH/);
   const cus = buildConfigMessage("fr", { support: "custom", brand: "BMW" });
-  assert.match(cus, /Support personnalisé : « BMW »/);
+  assert.match(cus, /Paire de supports personnalisés \(2 supports\) : « BMW »/);
   assert.match(cus, /à me confirmer avant fabrication/);
-  assert.match(cus, /Total : 283 DH \+ support personnalisé \(tarif à confirmer\)/);
+  assert.match(cus, /Total : 283 DH \+ paire de supports personnalisés \(tarif à confirmer\)/);
   assert.ok(!/\b(370|371|88)\b/.test(cus));
 });
 
@@ -54,4 +56,25 @@ test("messages WhatsApp : version arabe", () => {
   assert.match(std, /\+87 درهم/);
   assert.match(buildConfigMessage("ar", { support: "custom", brand: "Audi" }), /« Audi »/);
   for (const l of ["fr", "ar"] as const) assert.ok(!getDict(l).config.pendingTotal.match(/\d/));
+});
+
+test("les prix sont toujours exprimés par paire complète (FR et AR)", () => {
+  for (const [lang, w] of [["fr", /paire/i], ["ar", /زوج/]] as const) {
+    const t = getDict(lang);
+    for (const k of ["none", "standard", "custom"] as const) {
+      assert.match(t.config.options[k].name, w, `${lang} option ${k}`);
+      assert.match(t.config.priceDetail[k], w, `${lang} prix ${k}`);
+    }
+    for (const l of [t.config.lines.plate, t.config.lines.standard, t.config.lines.custom, t.whatsapp.config.plateLabel, t.whatsapp.config.standardLabel, t.whatsapp.config.customLabel, t.offer.withSupport, t.offer.supportsNote, t.models.withSupport("X")]) assert.match(l, w, `${lang} ${l}`);
+    assert.match(t.faq.items[3].a, w);
+  }
+});
+
+test("livraison et installation incluses dans le prix, sans supplément ajouté", () => {
+  for (const lang of ["fr", "ar"] as const) {
+    const t = getDict(lang);
+    assert.match(t.config.delivery, lang === "fr" ? /incluses dans le prix, sans supplément/ : /مشمولان في الثمن دون أي زيادة/);
+    assert.match(t.whatsapp.config.deliveryLine, lang === "fr" ? /incluses dans le prix/ : /مشمولان في الثمن/);
+    assert.match(t.faq.items[3].a, lang === "fr" ? /incluses dans le prix, sans supplément/ : /مشمولان في الثمن دون أي زيادة/);
+  }
 });
