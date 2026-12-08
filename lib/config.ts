@@ -43,13 +43,29 @@ export const NAV_HREFS = ["#accueil", "#offre", "#modeles", "#commander", "#faq"
 export const NAV_CONTACT = NAV_HREFS.length - 1;
 
 /**
+ * TARIFS : UNE SEULE SOURCE DE VÉRITÉ. Tout prix affiché (accueil, FAQ, configurateur, résumé,
+ * message WhatsApp, données structurées) est calculé à partir de ces valeurs.
+ * Le supplément du support personnalisé n'est PAS défini : tant qu'il vaut `null`, aucun prix n'est
+ * affiché pour cette option (« tarif confirmé avant fabrication »). Le renseigner ici, après validation.
+ */
+export const PRICING = {
+  currency: "DH",
+  /** Plaque seule */
+  plate: 283,
+  /** Supplément du support standard (plaque + support = 370 DH au total) */
+  standardSupportExtra: 87,
+  /** Supplément du support personnalisé (nom de la marque) : EN ATTENTE DE VALIDATION */
+  customSupportExtra: null as number | null,
+} as const;
+
+/**
  * OFFRE PRINCIPALE CONFIRMÉE : la paire de plaques (1 avant + 1 arrière).
  * Inclus À CASABLANCA UNIQUEMENT : livraison à l'adresse du client et installation professionnelle.
  * Hors Casablanca : AUCUN prix n'est affiché ni sous-entendu (le site renvoie vers WhatsApp).
  * N'ajouter ici aucun service, délai ou garantie qui n'ait pas été confirmé.
  */
 export const OFFER = {
-  price: 299,
+  price: PRICING.plate,
   currency: "DH",
   /** modèles de la grille sur lesquels le prix de la paire est rappelé (la paire = plaque avant + arrière) */
   appliesTo: ["auto"],

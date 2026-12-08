@@ -7,7 +7,7 @@ import Reveal from "./motion/Reveal";
 import { PlateGlyph, Swoosh } from "./OfferArt";
 
 /**
- * Offre principale confirmée : la paire de plaques à 299 DH (fond blanc pur #FFFFFF).
+ * Offre principale confirmée : la paire de plaques à 283 DH (370 DH avec le support standard) (fond blanc pur #FFFFFF).
  * Casablanca : livraison à l'adresse du client + installation professionnelle incluses.
  * Hors Casablanca : AUCUN prix, AUCUNE inclusion sous-entendue → renvoi vers WhatsApp.
  * Palette de la section : blanc, graphite #20252B, vert électrique #B7F000 (le vert n'est jamais utilisé en texte sur blanc).
@@ -56,8 +56,10 @@ export default function Offer({ lang }: { lang: Lang }) {
                   <span className="text-3xl font-extrabold text-[#B7F000] sm:text-4xl">{o.currency}</span>
                 </p>
                 <Swoosh className="mt-2 h-5 w-full max-w-sm rtl:-scale-x-100" width={6} />
-                <div className="mt-auto pt-9">
+                <p className="mt-4 text-lg font-bold text-white/90" data-testid="offer-support-price">{o.withSupport}</p>
+                <div className="mt-auto flex flex-wrap gap-3 pt-9">
                   <Cta href={whatsappUrl(waMessages(lang).offer)} id="offer_order" className="w-full sm:w-auto">{o.cta}</Cta>
+                  <Cta href="#configurateur" id="offer_config" variant="outline" arrow className="w-full sm:w-auto">{o.ctaConfig}</Cta>
                 </div>
               </div>
             </div>

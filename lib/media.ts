@@ -4,7 +4,7 @@ import path from "node:path";
 /**
  * Photos réelles : dépose le fichier dans public/media/ et il est utilisé automatiquement
  * (sinon : spécimen illustratif étiqueté). Côté serveur uniquement.
- *   plaque-auto.(…)  plaque-moto.(…)  plaque-utilitaire.(…)   photos des modèles
+ *   plaque-auto.(…)   photos des modèles
  */
 export function media(base: string): string | undefined {
   for (const ext of ["jpg", "jpeg", "webp", "png"]) {

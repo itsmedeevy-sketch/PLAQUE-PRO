@@ -4,14 +4,14 @@ import { useRef, type PointerEvent } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import type { Product } from "@/lib/catalog";
 import { track } from "@/lib/analytics";
-import { OFFER } from "@/lib/config";
+import { OFFER, PRICING } from "@/lib/config";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { useI18n } from "./I18n";
 import Cta from "./Cta";
 import Plate from "./Plate";
 import { useParallaxAmount } from "./motion/useParallax";
 
-const SIZE = { long: "w-full max-w-[380px]", carre: "w-[52%] max-w-[215px]", moto: "w-[56%] max-w-[225px]" } as const;
+const SIZE = { long: "w-full max-w-[380px]", carre: "w-[52%] max-w-[215px]" } as const;
 
 export default function ProductCard({ product, image, price, index }: { product: Product; image?: string; price?: string; index: number }) {
   const { t } = useI18n();
@@ -50,12 +50,12 @@ export default function ProductCard({ product, image, price, index }: { product:
       transition={{ duration: 0.85, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
       className="h-full"
     >
-      <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-graphite transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-lime/50 hover:shadow-[0_24px_60px_-24px_rgba(199,243,107,0.35)]" data-testid="card">
+      <div className="group flex h-full flex-col overflow-hidden lg:flex-row rounded-3xl border border-line bg-graphite transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-lime/50 hover:shadow-[0_24px_60px_-24px_rgba(199,243,107,0.35)]" data-testid="card">
       <div
         ref={stage}
         onPointerMove={move}
         onPointerLeave={leave}
-        className="relative aspect-[5/4] overflow-hidden bg-midnight [--mx:50%] [--my:40%] [--rx:0deg] [--ry:0deg]"
+        className="relative aspect-[5/4] overflow-hidden bg-midnight lg:aspect-auto lg:min-h-[26rem] lg:w-[46%] lg:shrink-0 [--mx:50%] [--my:40%] [--rx:0deg] [--ry:0deg]"
       >
         {image ? (
           <m.div style={{ y }} className="absolute -inset-4">
@@ -99,6 +99,7 @@ export default function ProductCard({ product, image, price, index }: { product:
           {isOffer ? (
             <>
               <p className="text-lg font-extrabold text-lime">{t.models.pairPrice(`${OFFER.price} ${t.offer.currency}`)}</p>
+              <p className="mt-0.5 text-base font-bold text-white" data-testid="price-support">{t.models.withSupport(`${OFFER.price + PRICING.standardSupportExtra} ${t.offer.currency}`)}</p>
               <p className="mt-0.5 text-sm text-ash">{t.models.pairNote}</p>
             </>
           ) : (

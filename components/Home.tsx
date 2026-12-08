@@ -4,6 +4,7 @@ import { getFaq } from "@/lib/faq";
 import { getDict, type Lang } from "@/lib/i18n";
 import Hero from "./Hero";
 import Offer from "./Offer";
+import Configurator from "./Configurator";
 import Models from "./Models";
 import HowToOrder from "./HowToOrder";
 import Faq from "./Faq";
@@ -62,6 +63,7 @@ export default function Home({ lang }: { lang: Lang }) {
       <JsonLd data={graph} />
       <Hero lang={lang} />
       <Offer lang={lang} />
+      <Configurator />
       <Models lang={lang} />
       <HowToOrder lang={lang} />
       <Faq />

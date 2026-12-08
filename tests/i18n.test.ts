@@ -62,10 +62,10 @@ test("navigation, légal, étapes, FAQ", () => {
   assert.equal(ar.nav.length, 6); assert.equal(ar.footer.legal.length, 3); assert.equal(ar.steps.items.length, 3);
   assert.equal(getFaq("fr").length, 8); assert.equal(getFaq("ar").length, 8);
 });
-test("FAQ : seul le prix confirmé (299) apparaît, aucun délai chiffré inventé", () => {
+test("FAQ : seuls les prix confirmés (283, 370, +87) apparaissent, aucun délai chiffré inventé", () => {
   for (const l of ["fr", "ar"] as const) {
     const t = getFaq(l).map((f) => f.a).join(" ");
-    for (const m of t.matchAll(/(\d[\d\s.,]*)\s?(MAD|DH|dirham|درهم)/gi)) assert.equal(m[1].trim(), "299");
+    for (const m of t.matchAll(/(\d[\d\s.,]*)\s?(MAD|DH|dirham|درهم)/gi)) assert.ok(["283", "370", "87"].includes(m[1].trim().replace(/^\+/, "")), `prix inattendu ${m[1]}`);
     assert.ok(!/\d+\s?(heures|jours|ساعة|أيام)/i.test(t));
   }
 });
@@ -81,24 +81,24 @@ test("validation arabe : mêmes règles, messages arabes", () => {
 });
 test("langues et chemins", () => { assert.equal(homePath("fr"), "/"); assert.equal(homePath("ar"), "/ar"); assert.ok(isLang("ar")); assert.ok(!isLang("en")); assert.equal(getDict("ar").htmlLang, "ar"); });
 
-// ───────────── Offre confirmée : 299 DH la paire (Casablanca) ─────────────
+// ───────────── Offre confirmée : 283 DH la paire (Casablanca) ─────────────
 import { OFFER, LOGISTICS } from "../lib/config.ts";
 
 const CLAIMS = /gratuit|offert|garanti|sans frais|à vie|illimit|مجاني|ضمان|بدون مصاريف/i;
 
-test("offre : 299 DH, une seule source de vérité", () => {
-  assert.equal(OFFER.price, 299);
+test("offre : 283 DH, une seule source de vérité", () => {
+  assert.equal(OFFER.price, 283);
   assert.equal(OFFER.currency, "DH");
   for (const d of [fr, ar]) {
-    assert.ok(d.hero.primary.includes("299"));
-    assert.ok(d.offer.casaText.includes("299"));
-    assert.ok(d.whatsapp.offer.includes("299"));
+    assert.ok(d.hero.primary.includes("283"));
+    assert.ok(d.offer.casaText.includes("283"));
+    assert.ok(d.whatsapp.offer.includes("283"));
   }
 });
 test("hero : libellés et message WhatsApp exacts (FR)", () => {
-  assert.equal(fr.hero.primary, "Commander ma paire — 299 DH");
+  assert.equal(fr.hero.primary, "Commander ma paire — 283 DH");
   assert.equal(fr.hero.support, "Livraison et installation incluses à Casablanca.");
-  assert.equal(fr.whatsapp.offer, "Bonjour PLAQUE PRO, je souhaite commander une paire de plaques marocaines à 299 DH avec livraison et installation à Casablanca.");
+  assert.equal(fr.whatsapp.offer, "Bonjour PLAQUE PRO, je souhaite commander une paire de plaques marocaines à 283 DH avec livraison et installation à Casablanca.");
 });
 test("offre : contenu inclus = exactement les 4 éléments confirmés", () => {
   assert.deepEqual(fr.offer.items, ["1 plaque d'immatriculation marocaine avant", "1 plaque d'immatriculation marocaine arrière", "Livraison à l'adresse du client à Casablanca", "Installation professionnelle"]);
@@ -120,7 +120,7 @@ test("FAQ tarifs et livraison : limite Casablanca explicite, hors Casablanca →
   for (const [lang, d] of [["fr", fr], ["ar", ar]] as const) {
     const faq = getFaq(lang);
     const city = lang === "fr" ? /Hors Casablanca, contactez-nous/ : /خارج الدار البيضاء، تواصلوا معنا/;
-    assert.ok(faq[3].a.includes("299") && city.test(faq[3].a), `tarifs ${lang}`);
+    assert.ok(faq[3].a.includes("283") && city.test(faq[3].a), `tarifs ${lang}`);
     assert.ok(city.test(faq[5].a), `ville ${lang}`);
     assert.ok(!/retrait|pose|الاستلام|التركيب أو/i.test(faq[5].a.replace(/التركيب الاحترافي/g, "")), `retrait non confirmé ${lang}`);
   }
@@ -146,4 +146,14 @@ test("positionnement : aucun texte ne parle de devis, partenaire ou intermédiai
     assert.ok(!/devis|partenaire|prestataire|interm[ée]diaire|عرض سعر|شريك|وسيط/i.test(s), lang);
   }
   assert.equal(getDict("fr").order, "Commander");
+});
+
+// ───────────── Catalogue : motos et utilitaires supprimés ─────────────
+test("catalogue : uniquement les plaques automobiles (ni motos ni utilitaires)", () => {
+  assert.deepEqual(PRODUCTS.map((p) => p.id), ["auto"]);
+  for (const lang of ["fr", "ar"] as const) {
+    assert.deepEqual(Object.keys(getDict(lang).models.products), ["auto"]);
+    assert.ok(!Object.keys(getDict(lang).models.formats).some((k) => /moto|util/.test(k)));
+  }
+  assert.ok(!/Plaques motos|Véhicules utilitaires|لوحات الدراجات|المركبات النفعية/.test(JSON.stringify([fr.models, ar.models, fr.hero, ar.hero])));
 });

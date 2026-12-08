@@ -5,12 +5,11 @@
  * réelle et rien ne permet d'en saisir une. À remplacer par une photo réelle dès qu'elle est fournie.
  * Le détail graphique exact (bandeau, proportions) est à valider avec une plaque réelle / le partenaire.
  */
-export type PlateShape = "long" | "carre" | "moto";
+export type PlateShape = "long" | "carre";
 
 export const PLATE_SIZES: Record<PlateShape, { w: number; h: number }> = {
   long: { w: 520, h: 112 },
   carre: { w: 340, h: 200 },
-  moto: { w: 260, h: 180 },
 };
 
 const INK = "#0b0d10";
@@ -40,7 +39,7 @@ function Chars({ x, y, size, width, children }: { x: number; y: number; size: nu
 export function PlateBody({ shape = "long", uid = "p", loop = false }: { shape?: PlateShape; uid?: string; loop?: boolean }) {
   const { w, h } = PLATE_SIZES[shape];
   const r = h * 0.09;
-  const strip = shape === "long" ? 58 : shape === "carre" ? 46 : 40;
+  const strip = shape === "long" ? 58 : 46;
   const bx = strip + 10;
   return (
     <g>
@@ -79,15 +78,6 @@ export function PlateBody({ shape = "long", uid = "p", loop = false }: { shape?:
             <AlefHamza x={strip + 70} y={152} s={0.95} />
             <rect x={strip + 108} y={122} width="3" height="56" fill={INK} opacity="0.3" />
             <Chars x={strip + 126} y={170} size={56} width={104}>00</Chars>
-          </>
-        )}
-        {shape === "moto" && (
-          <>
-            <Chars x={strip + 16} y={78} size={44} width={158}>00000</Chars>
-            <rect x={strip + 16} y={92} width={w - strip - 32} height="3" fill={INK} opacity="0.3" />
-            <AlefHamza x={strip + 52} y={134} s={0.72} />
-            <rect x={strip + 82} y={108} width="3" height="50" fill={INK} opacity="0.3" />
-            <Chars x={strip + 98} y={152} size={42} width={84}>00</Chars>
           </>
         )}
         {/* filigrane SPÉCIMEN */}

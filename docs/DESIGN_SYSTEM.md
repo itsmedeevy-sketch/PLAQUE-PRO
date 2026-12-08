@@ -18,12 +18,12 @@ Les états (erreur, focus, sélection) se distinguent par la **forme** (icône, 
 ### Typographie et rythme
 Manrope Variable (auto-hébergée). Corps 17 px minimum, titres 800 en casse normale, interlettrage léger. Sections `py-20/28`, boutons ≥ 52 px de haut, cibles tactiles ≥ 32 px, mobile d'abord (testé à 320, 390, 768, 1024+).
 
-## Offre 299 DH (section « Tarif »)
-Section `#offre` juste après le hero : carte premium (299 DH en grand, « la paire de plaques », 4 éléments inclus), puis deux blocs **jamais mélangés** — *Casablanca* (299 DH, livraison et installation incluses) et *Hors Casablanca* (« Contactez-nous pour le tarif de livraison et d'installation », bouton WhatsApp dédié, **aucun chiffre**). Le prix vient d'une seule constante (`OFFER.price`) : hero, offre, FAQ, étapes, messages WhatsApp, JSON-LD et tests suivent. Le prix de la paire est rappelé sur la carte « Plaques automobiles » ; motos et utilitaires restent « nous contacter ». Aucun service, délai ou garantie n'est ajouté ; « incluses » n'apparaît jamais sans « Casablanca ». Le hero propose « Commander ma paire — 299 DH » (WhatsApp, message prérempli) ; l'ancien CTA « Demander un devis » reste dans l'en-tête, les cartes et le contact.
+## Offre 283 DH (section « Tarif »)
+Section `#offre` juste après le hero : carte premium (283 DH en grand, « la paire de plaques », 4 éléments inclus), puis deux blocs **jamais mélangés** — *Casablanca* (299 DH, livraison et installation incluses) et *Hors Casablanca* (« Contactez-nous pour le tarif de livraison et d'installation », bouton WhatsApp dédié, **aucun chiffre**). Le prix vient d'une seule constante (`OFFER.price`) : hero, offre, FAQ, étapes, messages WhatsApp, JSON-LD et tests suivent. Le prix de la paire est rappelé sur la carte « Plaques automobiles » ; motos et utilitaires restent « nous contacter ». Aucun service, délai ou garantie n'est ajouté ; « incluses » n'apparaît jamais sans « Casablanca ». Le hero propose « Commander ma paire — 299 DH » (WhatsApp, message prérempli) ; l'ancien CTA « Demander un devis » reste dans l'en-tête, les cartes et le contact.
 
 ## Structure (6 sections)
 1. **Accueil** — H1 « Plaques d'immatriculation au Maroc », court texte, bouton « Commander » (WhatsApp direct), grande image, 3 points de réassurance.
-2. **Nos modèles de plaques** — 3 grandes cartes (auto, moto, utilitaire) : image, description, formats possibles, bouton « Commander » (WhatsApp direct avec le modèle ; ancien préremplissage supprimé le formulaire).
+2. **Nos modèles de plaques** — 1 grande carte (plaques automobiles ; motos et utilitaires non proposés) : image, description, formats possibles, bouton « Commander » (WhatsApp direct avec le modèle ; ancien préremplissage supprimé le formulaire).
 3. **Comment commander** — 3 étapes.
 4. **Questions fréquentes** — 8 questions, accordéon natif `<details>` (sans JavaScript).
 5. **Contact WhatsApp** — bouton WhatsApp en premier, puis formulaire professionnel / partenariat. Le footer porte les mentions légales.
@@ -49,7 +49,7 @@ Aucune photo n'est fournie avec le projet. Tant qu'elles manquent, le site montr
 
 | Fichier | Emplacement |
 |---|---|
-| `plaque-auto.jpg`, `plaque-moto.jpg`, `plaque-utilitaire.jpg` | cartes des modèles (ratio 4:3) |
+| `plaque-auto.jpg` | cartes des modèles (ratio 4:3) |
 
 Ne photographier que de vraies plaques dont le numéro est flouté ou fictif, avec droit d'usage.
 
@@ -58,7 +58,7 @@ Aucun prix, délai, dimension, certification, avis ou chiffre n'est écrit en du
 
 | Sujet | Où | Par défaut |
 |---|---|---|
-| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **299 DH la paire** ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : aucun prix, « nous contacter » |
+| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **283 DH la paire** (370 DH avec support standard ; support personnalisé : tarif non défini, `PRICING.customSupportExtra = null`) ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : aucun prix, « nous contacter » |
 | Prix des autres modèles / délais | `lib/config.ts → TRUTH`, `lib/catalog.ts` (`price`) | non affichés, « nous contacter » |
 | Formats & dimensions | `lib/catalog.ts` (`confirmed`, `dimensions`) | « confirmés lors de votre commande » |
 | Mentions légales | `app/mentions-legales`, `confidentialite`, `conditions-generales` | gabarits `[À COMPLÉTER]` |
