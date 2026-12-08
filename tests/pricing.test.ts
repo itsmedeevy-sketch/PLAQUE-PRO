@@ -1,71 +1,69 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PRICING, OFFER } from "../lib/config.ts";
-import { BRANDS, buildConfigMessage, computeQuote, isBrandValid, sanitizeBrand } from "../lib/pricing.ts";
+import { OFFER_CHOICES, buildConfigMessage, computeQuote } from "../lib/pricing.ts";
 import { DICTS, getDict } from "../lib/i18n.ts";
 
-test("tarifs de base : plaque 283, support standard +87, total 370", () => {
-  assert.equal(PRICING.plate, 283);
-  assert.equal(PRICING.standardSupportExtra, 87);
+const allText = () => JSON.stringify(DICTS, (_k, v) => (typeof v === "function" ? String(v("X")) : v));
+
+test("trois offres seulement : plaques 283, supports 87, les deux 370", () => {
+  assert.equal(PRICING.plates, 283);
+  assert.equal(PRICING.supports, 87);
   assert.equal(OFFER.price, 283);
-  assert.deepEqual(computeQuote({ support: "none" }), { plate: 283, supportExtra: null, total: 283, pending: false });
-  assert.deepEqual(computeQuote({ support: "standard" }), { plate: 283, supportExtra: 87, total: 370, pending: false });
+  assert.deepEqual([...OFFER_CHOICES], ["plates", "supports", "both"]);
+  assert.deepEqual(computeQuote("plates"), { plates: 283, supports: null, total: 283 });
+  assert.deepEqual(computeQuote("supports"), { plates: null, supports: 87, total: 87 });
+  assert.deepEqual(computeQuote("both"), { plates: 283, supports: 87, total: 370 });
 });
 
-test("support personnalisé : aucun prix inventé tant que le tarif n'est pas validé", () => {
-  assert.equal(PRICING.customSupportExtra, null);
-  const q = computeQuote({ support: "custom" });
-  assert.equal(q.total, null);
-  assert.equal(q.supportExtra, null);
-  assert.equal(q.pending, true);
-});
-
-test("ancien prix 299 et ancien supplément 88 absents des textes", () => {
-  const all = JSON.stringify(DICTS, (_k, v) => (typeof v === "function" ? String(v("X")) : v));
+test("anciens prix et ancien vocabulaire absents des textes", () => {
+  const all = allText();
   assert.ok(!/\b299\b/.test(all) && !/\b88\b/.test(all) && !/\b371\b/.test(all));
+  assert.ok(!/support standard|supports standard|personnalis|sur mesure|sur-mesure|marque|logo|prénom|حوامل عادية|مخصص|حسب الطلب/i.test(all), "vocabulaire de personnalisation");
 });
 
-test("marques proposées et saisie libre", () => {
-  assert.deepEqual([...BRANDS], ["SEAT", "DACIA", "BMW", "Mercedes-Benz", "Volkswagen", "Renault", "Peugeot", "Audi"]);
-  assert.equal(sanitizeBrand("  Toyota <b>"), "Toyota b");
-  assert.equal(sanitizeBrand("Mercedes-Benz"), "Mercedes-Benz");
-  assert.ok(sanitizeBrand("x".repeat(80)).length <= 24);
-  assert.ok(isBrandValid("Kia") && isBrandValid("Mercedes-Benz") && isBrandValid("تويوتا"));
-  assert.ok(!isBrandValid("") && !isBrandValid("A") && !isBrandValid("12345") && !isBrandValid("Kia 12345"));
+test("nom commercial et mention discrète, FR et AR, sans promesse de certification", () => {
+  assert.equal(getDict("fr").german.name, "Support de plaque allemande");
+  assert.equal(getDict("fr").german.mention, "ORIGINAL ALLEMANDE");
+  assert.match(getDict("ar").german.mention, /ORIGINAL ALLEMANDE/);
+  assert.match(getDict("ar").german.name, /ألماني/);
+  const all = allText();
+  assert.ok(!/certifi|authentique|garanti|vérifié.{0,20}origine|شهادة|مصدّق|موثّق/i.test(all));
 });
 
-test("messages WhatsApp : bons choix et prix exact (FR)", () => {
-  const none = buildConfigMessage("fr", { support: "none", brand: "" });
-  assert.match(none, /Formule : Paire de plaques seule/);
-  assert.match(none, /Paire de plaques \(avant \+ arrière\) : 283 DH/);
-  assert.match(none, /Total : 283 DH/);
-  assert.match(none, /Livraison gratuite\. À Casablanca : installation également gratuite, incluse dans le prix\./);
-  const std = buildConfigMessage("fr", { support: "standard", brand: "" });
-  assert.match(std, /Paire de supports standard \(2 supports\) : \+87 DH/);
-  assert.match(std, /Total : 370 DH/);
-  const cus = buildConfigMessage("fr", { support: "custom", brand: "BMW" });
-  assert.match(cus, /Paire de supports personnalisés \(2 supports\) : « BMW »/);
-  assert.match(cus, /à me confirmer avant fabrication/);
-  assert.match(cus, /Total : 283 DH \+ paire de supports personnalisés \(tarif à confirmer\)/);
-  assert.ok(!/\b(370|371|88)\b/.test(cus));
+test("messages WhatsApp : bon choix et prix exact (FR)", () => {
+  const p = buildConfigMessage("fr", "plates");
+  assert.match(p, /Offre : Paire de plaques\n/);
+  assert.match(p, /Paire de plaques \(avant \+ arrière\) : 283 DH/);
+  assert.match(p, /Total : 283 DH/);
+  assert.ok(!/support/i.test(p));
+  const s = buildConfigMessage("fr", "supports");
+  assert.match(s, /Paire de supports de plaque allemande \(ORIGINAL ALLEMANDE\) : 87 DH/);
+  assert.match(s, /Total : 87 DH/);
+  assert.ok(!/283/.test(s));
+  const b = buildConfigMessage("fr", "both");
+  assert.match(b, /283 DH/);
+  assert.match(b, /87 DH/);
+  assert.match(b, /Total : 370 DH/);
+  for (const m of [p, s, b]) assert.match(m, /Livraison gratuite\. À Casablanca : installation également gratuite, incluse dans le prix\./);
 });
 
 test("messages WhatsApp : version arabe", () => {
-  const std = buildConfigMessage("ar", { support: "standard", brand: "" });
-  assert.match(std, /370 درهم/);
-  assert.match(std, /\+87 درهم/);
-  assert.match(buildConfigMessage("ar", { support: "custom", brand: "Audi" }), /« Audi »/);
-  for (const l of ["fr", "ar"] as const) assert.ok(!getDict(l).config.pendingTotal.match(/\d/));
+  assert.match(buildConfigMessage("ar", "plates"), /المجموع : 283 درهم/);
+  assert.match(buildConfigMessage("ar", "supports"), /المجموع : 87 درهم/);
+  const b = buildConfigMessage("ar", "both");
+  assert.match(b, /المجموع : 370 درهم/);
+  assert.match(b, /ORIGINAL ALLEMANDE/);
 });
 
 test("les prix sont toujours exprimés par paire complète (FR et AR)", () => {
   for (const [lang, w] of [["fr", /paire/i], ["ar", /زوج/]] as const) {
     const t = getDict(lang);
-    for (const k of ["none", "standard", "custom"] as const) {
+    for (const k of OFFER_CHOICES) {
       assert.match(t.config.options[k].name, w, `${lang} option ${k}`);
       assert.match(t.config.priceDetail[k], w, `${lang} prix ${k}`);
     }
-    for (const l of [t.config.lines.plate, t.config.lines.standard, t.config.lines.custom, t.whatsapp.config.plateLabel, t.whatsapp.config.standardLabel, t.whatsapp.config.customLabel, t.offer.withSupport, t.offer.supportsNote, t.models.withSupport("X")]) assert.match(l, w, `${lang} ${l}`);
+    for (const l of [t.config.lines.plates, t.config.lines.supports, t.whatsapp.config.platesLabel, t.whatsapp.config.supportsLabel, t.offer.withSupport, t.offer.supportsNote, t.models.withSupport("X"), t.german.pairName]) assert.match(l, w, `${lang} ${l}`);
     assert.match(t.faq.items[3].a, w);
   }
 });

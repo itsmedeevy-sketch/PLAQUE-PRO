@@ -99,7 +99,7 @@ export default function ProductCard({ product, image, price, index }: { product:
           {isOffer ? (
             <>
               <p className="text-lg font-extrabold text-lime">{t.models.pairPrice(`${OFFER.price} ${t.offer.currency}`)}</p>
-              <p className="mt-0.5 text-base font-bold text-white" data-testid="price-support">{t.models.withSupport(`${OFFER.price + PRICING.standardSupportExtra} ${t.offer.currency}`)}</p>
+              <p className="mt-0.5 text-base font-bold text-white" data-testid="price-support">{t.models.withSupport(`${OFFER.price + PRICING.supports} ${t.offer.currency}`)}</p>
               <p className="mt-0.5 text-sm text-ash">{t.models.pairNote}</p>
             </>
           ) : (

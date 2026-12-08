@@ -7,7 +7,7 @@ import Reveal from "./motion/Reveal";
 import { PlateGlyph, Swoosh } from "./OfferArt";
 
 /**
- * Offre principale confirmée : la paire de plaques à 283 DH (370 DH avec le support standard) (fond blanc pur #FFFFFF).
+ * Offre principale confirmée : la paire de plaques à 283 DH (87 DH la paire de supports de plaque allemande, 370 DH les deux) (fond blanc pur #FFFFFF).
  * Casablanca : livraison + installation professionnelle gratuites, incluses dans le prix.
  * Hors Casablanca : livraison gratuite (l'installation n'y est jamais mentionnée).
  * Palette de la section : blanc, graphite #20252B, vert électrique #B7F000 (le vert n'est jamais utilisé en texte sur blanc).

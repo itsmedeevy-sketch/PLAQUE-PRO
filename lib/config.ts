@@ -45,17 +45,15 @@ export const NAV_CONTACT = NAV_HREFS.length - 1;
 /**
  * TARIFS : UNE SEULE SOURCE DE VÉRITÉ. Tout prix affiché (accueil, FAQ, configurateur, résumé,
  * message WhatsApp, données structurées) est calculé à partir de ces valeurs.
- * Le supplément du support personnalisé n'est PAS défini : tant qu'il vaut `null`, aucun prix n'est
- * affiché pour cette option (« tarif confirmé avant fabrication »). Le renseigner ici, après validation.
+ * TOUS les prix sont par PAIRE complète (2 plaques ; 2 supports).
+ * Trois offres seulement : paire de plaques (283), paire de supports de plaque allemande (87), les deux (370).
  */
 export const PRICING = {
   currency: "DH",
-  /** Plaque seule */
-  plate: 283,
-  /** Supplément du support standard (plaque + support = 370 DH au total) */
-  standardSupportExtra: 87,
-  /** Supplément du support personnalisé (nom de la marque) : EN ATTENTE DE VALIDATION */
-  customSupportExtra: null as number | null,
+  /** Paire de plaques (avant + arrière) */
+  plates: 283,
+  /** Paire de supports de plaque allemande (2 supports) */
+  supports: 87,
 } as const;
 
 /**
@@ -65,7 +63,7 @@ export const PRICING = {
  * N'ajouter ici aucun service, délai ou garantie qui n'ait pas été confirmé.
  */
 export const OFFER = {
-  price: PRICING.plate,
+  price: PRICING.plates,
   currency: "DH",
   /** modèles de la grille sur lesquels le prix de la paire est rappelé (la paire = plaque avant + arrière) */
   appliesTo: ["auto"],

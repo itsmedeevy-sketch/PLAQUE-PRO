@@ -58,7 +58,7 @@ Aucun prix, délai, dimension, certification, avis ou chiffre n'est écrit en du
 
 | Sujet | Où | Par défaut |
 |---|---|---|
-| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **283 DH la paire** (370 DH avec support standard ; support personnalisé : tarif non défini, `PRICING.customSupportExtra = null`) ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : aucun prix, « nous contacter » |
+| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **283 DH la paire** (trois offres par paire : plaques 283 DH, supports de plaque allemande 87 DH, les deux 370 DH ; `PRICING.plates` / `PRICING.supports`) ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : livraison gratuite |
 | Prix des autres modèles / délais | `lib/config.ts → TRUTH`, `lib/catalog.ts` (`price`) | non affichés, « nous contacter » |
 | Formats & dimensions | `lib/catalog.ts` (`confirmed`, `dimensions`) | « confirmés lors de votre commande » |
 | Mentions légales | `app/mentions-legales`, `confidentialite`, `conditions-generales` | gabarits `[À COMPLÉTER]` |

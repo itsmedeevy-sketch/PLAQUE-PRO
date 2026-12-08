@@ -19,7 +19,6 @@ export default function Models({ lang }: { lang: Lang }) {
             <ProductCard key={p.id} index={i} product={p} image={p.image ?? media(`plaque-${p.id}`)} price={TRUTH.pricingConfirmed ? p.price : undefined} />
           ))}
         </div>
-        {!TRUTH.pricingConfirmed && <p className="mt-8 text-ash">{t.models.priceNote}</p>}
       </div>
     </section>
   );
