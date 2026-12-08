@@ -23,7 +23,7 @@ Section `#offre` juste après le hero : carte premium (283 DH en grand, « la pa
 
 ## Structure (6 sections)
 1. **Accueil** — H1 « Plaques d'immatriculation au Maroc », court texte, bouton « Commander » (WhatsApp direct), grande image, 3 points de réassurance.
-2. **Nos modèles de plaques** — 1 grande carte (plaques automobiles ; motos et utilitaires non proposés) : image, description, formats possibles, bouton « Commander » (WhatsApp direct avec le modèle ; ancien préremplissage supprimé le formulaire).
+2. *(section « Nos modèles de plaques » supprimée)*
 3. **Comment commander** — 3 étapes.
 4. **Questions fréquentes** — 8 questions, accordéon natif `<details>` (sans JavaScript).
 5. **Contact WhatsApp** — bouton WhatsApp en premier, puis formulaire professionnel / partenariat. Le footer porte les mentions légales.
@@ -40,7 +40,7 @@ Supprimés par rapport à la version précédente : scène hero/parallaxe, bande
 - **La traduction arabe doit être relue par un locuteur natif** (terminologie : « لوحات الترقيم », « البطاقة الرمادية », …) avant mise en ligne.
 
 ## Présentation commerciale (tarifs, retrait/livraison)
-- **Tarifs** : chaque carte affiche « Tarif : nous contacter ». Un prix n'apparaît que si `TRUTH.pricingConfirmed` est `true` **et** que `price` est renseigné pour ce modèle dans `lib/catalog.ts`.
+- **Tarifs** : trois offres par paire (plaque seule 283 DH ; plaque + support 370 DH ; plaque + support personnalisé 405 DH). Les supports ne se vendent jamais seuls.
 - **Retrait / livraison** : bloc sous les 3 étapes. Tant que `LOGISTICS.*.confirmed` est `false` (`lib/config.ts`), il indique seulement que les modalités sont confirmées dans le devis. Une fois confirmés, renseigner un texte par langue (et les zones) : seul ce qui est confirmé et renseigné s'affiche.
 - **WhatsApp** : bouton « Commander sur WhatsApp » sur chaque modèle (message prérempli avec le modèle, sans donnée personnelle), dans « Comment commander », dans Contact, plus le bouton flottant. Tous les messages existent en FR et en AR.
 
@@ -58,17 +58,15 @@ Aucun prix, délai, dimension, certification, avis ou chiffre n'est écrit en du
 
 | Sujet | Où | Par défaut |
 |---|---|---|
-| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **283 DH la paire** (trois offres par paire : plaques 283 DH, supports de plaque allemande 87 DH, les deux 370 DH ; `PRICING.plates` / `PRICING.supports`) ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : livraison gratuite |
-| Prix des autres modèles / délais | `lib/config.ts → TRUTH`, `lib/catalog.ts` (`price`) | non affichés, « nous contacter » |
-| Formats & dimensions | `lib/catalog.ts` (`confirmed`, `dimensions`) | « confirmés lors de votre commande » |
+| **Offre principale (confirmée)** | `lib/config.ts → OFFER` (prix) + `LOGISTICS` (livraison) | **283 DH la paire** (trois offres par paire : 283 / 370 / 405 DH ; `PRICING.plates`, `PRICING.supports`, `PRICING.customFee`) ; livraison + installation **incluses à Casablanca uniquement** ; hors Casablanca : livraison gratuite |
 | Mentions légales | `app/mentions-legales`, `confidentialite`, `conditions-generales` | gabarits `[À COMPLÉTER]` |
 
 ## Architecture
 ```
 app/          (fr)/ accueil + 3 pages légales, (ar)/ar/ accueil arabe, /api/quote, sitemap, robots, manifest, OG image, 404 globale
-components/   SiteShell, Home, Header (+LanguageSwitcher), Hero (+HeroVideo, HeroLogo), Models (+ProductCard), HowToOrder, Faq,
+components/   SiteShell, Home, Header (+LanguageSwitcher), Hero (+HeroVideo, HeroLogo), HowToOrder, Faq,
               Contact (+ProForm), Footer, WhatsAppFloat, Consent, I18n, Cta, Plate, Logo, Icons, LegalPage, JsonLd
-lib/          config, catalog, i18n (textes FR/AR), faq, whatsapp, metadata, validate (client+serveur), analytics, media
+lib/          config, i18n (textes FR/AR), faq, whatsapp, metadata, validate (client+serveur), analytics, media
 tests/        validation anti-CIN / immatriculation + parité des traductions FR/AR (node:test)
 ```
 

@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DICTS, getDict, homePath, isLang } from "../lib/i18n.ts";
-import { PRODUCTS } from "../lib/catalog.ts";
 import { COMPANY_TYPES, validateQuote, type QuoteInput } from "../lib/validate.ts";
 import { getFaq } from "../lib/faq.ts";
 
@@ -47,30 +46,22 @@ test("l'arabe ne recopie aucune phrase française", () => {
   const frSet = new Set(strings(fr).map(([, s]) => s).filter((s) => s.length > 6));
   for (const [p, s] of strings(ar)) assert.ok(!frSet.has(s), `ar${p} identique au français`);
 });
-test("catalogue : produits et formats traduits", () => {
-  for (const p of PRODUCTS) {
-    for (const d of [fr, ar]) {
-      assert.ok(d.models.products[p.id].name, p.id);
-      for (const f of p.formats) assert.ok(d.models.formats[f.id], `format ${f.id}`);
-    }
-  }
-});
 test("types d'activité : valeurs API conservées, libellés arabes", () => {
   for (const c of COMPANY_TYPES) { assert.ok(fr.form.companyTypes[c]); assert.ok(AR_SCRIPT.test(ar.form.companyTypes[c])); }
 });
 test("navigation, légal, étapes, FAQ", () => {
-  assert.equal(ar.nav.length, 6); assert.equal(ar.footer.legal.length, 3); assert.equal(ar.steps.items.length, 3);
+  assert.equal(ar.nav.length, 5); assert.equal(ar.footer.legal.length, 3); assert.equal(ar.steps.items.length, 3);
   assert.equal(getFaq("fr").length, 8); assert.equal(getFaq("ar").length, 8);
 });
-test("FAQ : seuls les prix confirmés (283, 370, +87) apparaissent, aucun délai chiffré inventé", () => {
+test("FAQ : seuls les prix confirmés (283, 370, 405, +35) apparaissent, aucun délai chiffré inventé", () => {
   for (const l of ["fr", "ar"] as const) {
     const t = getFaq(l).map((f) => f.a).join(" ");
-    for (const m of t.matchAll(/(\d[\d\s.,]*)\s?(MAD|DH|dirham|درهم)/gi)) assert.ok(["283", "370", "87"].includes(m[1].trim().replace(/^\+/, "")), `prix inattendu ${m[1]}`);
+    for (const m of t.matchAll(/(\d[\d\s.,]*)\s?(MAD|DH|dirham|درهم)/gi)) assert.ok(["283", "370", "405", "35"].includes(m[1].trim().replace(/^\+/, "")), `prix inattendu ${m[1]}`);
     assert.ok(!/\d+\s?(heures|jours|ساعة|أيام)/i.test(t));
   }
 });
 test("messages WhatsApp : aucune donnée perso, marque présente", () => {
-  for (const d of [fr, ar]) for (const m of [d.whatsapp.general, d.whatsapp.final, d.whatsapp.pro, d.whatsapp.model("X")]) { assert.ok(m.includes("PLAQUE PRO")); assert.ok(!/\d{5}/.test(m)); }
+  for (const d of [fr, ar]) for (const m of [d.whatsapp.general, d.whatsapp.final, d.whatsapp.pro]) { assert.ok(m.includes("PLAQUE PRO")); assert.ok(!/\d{5}/.test(m)); }
 });
 test("validation arabe : mêmes règles, messages arabes", () => {
   const bad: QuoteInput = { kind: "devis", company: "", contactName: "", companyType: "", phone: "x", email: "", city: "", vehicles: "", message: "ma CIN AB123456", consent: false };
@@ -125,7 +116,7 @@ test("Casablanca : livraison ET installation gratuites, incluses dans le prix", 
 });
 
 test("aucune promesse non confirmée dans les textes de l'offre, de la FAQ et des étapes", () => {
-  for (const d of [fr, ar]) for (const [p, s] of strings({ o: d.offer, h: d.hero, f: d.faq, st: d.steps, m: d.models, w: d.whatsapp })) assert.ok(!CLAIMS.test(s), `${p} : ${s}`);
+  for (const d of [fr, ar]) for (const [p, s] of strings({ o: d.offer, h: d.hero, f: d.faq, st: d.steps, w: d.whatsapp })) assert.ok(!CLAIMS.test(s), `${p} : ${s}`);
 });
 test("FAQ tarifs et livraison : limite Casablanca explicite, hors Casablanca → contact", () => {
   for (const [lang, d] of [["fr", fr], ["ar", ar]] as const) {
@@ -142,7 +133,7 @@ test("livraison : confirmée pour Casablanca seulement, retrait non confirmé", 
   assert.ok(LOGISTICS.delivery.details.fr.startsWith("Casablanca :") && LOGISTICS.delivery.details.fr.endsWith("Hors Casablanca : livraison gratuite."));
   assert.ok(LOGISTICS.delivery.details.ar.endsWith("خارج الدار البيضاء: التوصيل مجاني."));
 });
-test("navigation : « Tarif » ajouté, 6 liens dans les deux langues", () => { assert.equal(fr.nav.length, 6); assert.equal(ar.nav.length, 6); assert.equal(fr.nav[1], "Tarif"); });
+test("navigation : « Tarif » ajouté, 6 liens dans les deux langues", () => { assert.equal(fr.nav.length, 5); assert.equal(ar.nav.length, 5); assert.equal(fr.nav[1], "Tarif"); });
 
 test("WhatsApp : numéro officiel et messages préremplis FR/AR", async () => {
   const { SITE } = await import("../lib/config.ts");
@@ -159,12 +150,3 @@ test("positionnement : aucun texte ne parle de devis, partenaire ou intermédiai
   assert.equal(getDict("fr").order, "Commander");
 });
 
-// ───────────── Catalogue : motos et utilitaires supprimés ─────────────
-test("catalogue : uniquement les plaques automobiles (ni motos ni utilitaires)", () => {
-  assert.deepEqual(PRODUCTS.map((p) => p.id), ["auto"]);
-  for (const lang of ["fr", "ar"] as const) {
-    assert.deepEqual(Object.keys(getDict(lang).models.products), ["auto"]);
-    assert.ok(!Object.keys(getDict(lang).models.formats).some((k) => /moto|util/.test(k)));
-  }
-  assert.ok(!/Plaques motos|Véhicules utilitaires|لوحات الدراجات|المركبات النفعية/.test(JSON.stringify([fr.models, ar.models, fr.hero, ar.hero])));
-});

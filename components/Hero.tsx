@@ -48,7 +48,7 @@ export default function Hero({ lang }: { lang: Lang }) {
               <p style={{ "--d": "0.2s" } as React.CSSProperties} className="rise hero-sub mt-5 max-w-xl text-lg leading-relaxed text-ash sm:text-xl lg:max-w-2xl">{t.hero.text}</p>
               <div style={{ "--d": "0.32s" } as React.CSSProperties} className="rise mt-7 flex flex-col gap-3 sm:flex-row">
                 <Cta href={whatsappUrl(waMessages(lang).offer)} id="hero_primary" className="sm:min-w-[15rem]">{t.hero.primary}</Cta>
-                <Cta href={`${home}#modeles`} id="hero_models" variant="outline">{t.hero.secondary}</Cta>
+                <Cta href={`${home}#configurateur`} id="hero_offers" variant="outline">{t.hero.secondary}</Cta>
               </div>
               <p style={{ "--d": "0.42s" } as React.CSSProperties} data-testid="hero-support" className="rise mt-4 flex items-center gap-2 text-[0.95rem] font-semibold text-white/90">
                 <IconCheck className="shrink-0 text-lime" width={18} height={18} />{t.hero.support}

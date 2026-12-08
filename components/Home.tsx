@@ -1,17 +1,18 @@
 import { OFFER, SITE } from "@/lib/config";
-import { PRODUCTS } from "@/lib/catalog";
 import { getFaq } from "@/lib/faq";
 import { getDict, type Lang } from "@/lib/i18n";
+import { computeQuote, type OfferChoice } from "@/lib/pricing";
 import Hero from "./Hero";
 import Offer from "./Offer";
 import Configurator from "./Configurator";
-import Models from "./Models";
 import HowToOrder from "./HowToOrder";
 import Faq from "./Faq";
 import Contact from "./Contact";
 import JsonLd from "./JsonLd";
 
 /** Page d'accueil (5 sections), rendue en français ou en arabe. */
+const OFFERS_LD: OfferChoice[] = ["plates", "support", "custom"];
+
 export default function Home({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const sameAs = Object.values(SITE.social).filter(Boolean);
@@ -47,8 +48,8 @@ export default function Home({ lang }: { lang: Lang }) {
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: lang === "ar" ? "فئات اللوحات" : "Catégories de plaques",
-          itemListElement: PRODUCTS.map((p) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: t.models.products[p.id].name } })),
+          name: lang === "ar" ? "العروض" : "Nos offres",
+          itemListElement: OFFERS_LD.map((o) => ({ "@type": "Offer", name: t.config.options[o].name, price: String(computeQuote(o).total), priceCurrency: "MAD" })),
         },
       },
       {
@@ -64,7 +65,6 @@ export default function Home({ lang }: { lang: Lang }) {
       <Hero lang={lang} />
       <Offer lang={lang} />
       <Configurator />
-      <Models lang={lang} />
       <HowToOrder lang={lang} />
       <Faq />
       <Contact lang={lang} />

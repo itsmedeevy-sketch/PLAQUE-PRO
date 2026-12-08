@@ -19,10 +19,10 @@ Les variables `NEXT_PUBLIC_*` sont figées **au build** : rebuild après modific
 ## Ce qu'il reste à brancher pour être « live »
 1. `NEXT_PUBLIC_WHATSAPP_NUMBER` (+ e-mail, téléphone, réseaux).
 2. `QUOTE_WEBHOOK_URL` : où arrivent les demandes (CRM, Make, n8n, Apps Script…). Sans lui le formulaire échoue proprement et oriente vers WhatsApp.
-3. **Offre 283 DH la paire (Casablanca) : déjà configurée** (`OFFER`, `LOGISTICS` dans `lib/config.ts`). Reste à confirmer en interne : formats/dimensions (`lib/catalog.ts`), les preuves d'origine de la mention « ORIGINAL ALLEMANDE » (justificatif fournisseur), puis éventuellement `TRUTH.pricingConfirmed` / `leadTimesConfirmed` (`lib/config.ts`) et `stats`.
+3. **Offre 283 DH la paire (Casablanca) : déjà configurée** (`OFFER`, `LOGISTICS` dans `lib/config.ts`). Reste à confirmer en interne : formats/dimensions, les preuves d'origine de la mention « ORIGINAL ALLEMANDE » (justificatif fournisseur), puis éventuellement `TRUTH.pricingConfirmed` / `leadTimesConfirmed` (`lib/config.ts`) et `stats`.
 4. Compléter les 3 pages légales (`[À COMPLÉTER]`) et les faire valider juridiquement ; déclaration CNDP si requise.
 5. Fournir de vraies photos de plaques pour les cartes (numéros floutés ou fictifs, droit d'usage) : `plaque-auto.jpg`, dans `public/media/` — elles remplacent automatiquement les spécimens (voir `docs/DESIGN_SYSTEM.md`). Le hero utilise la vidéo commerciale (`docs/HERO_VIDEO.md`) ; vérifier le droit d'usage du badge de marque visible sur la voiture.
-6. Faire relire la traduction arabe (`lib/i18n.ts`) par un locuteur natif ; confirmer tarifs (`TRUTH.pricingConfirmed` + `price` dans `lib/catalog.ts`) et modalités de retrait/livraison (`LOGISTICS` dans `lib/config.ts`) : rien ne s'affiche tant que ce n'est pas confirmé.
+6. Faire relire la traduction arabe (`lib/i18n.ts`) par un locuteur natif ; confirmer tarifs (`PRICING` dans `lib/config.ts`) et modalités de retrait/livraison (`LOGISTICS` dans `lib/config.ts`) : rien ne s'affiche tant que ce n'est pas confirmé.
 7. `NEXT_PUBLIC_SITE_URL` + `NEXT_PUBLIC_ALLOW_INDEXING=true` à la mise en ligne (jusque-là : `noindex`).
 
 Design system, règles d'honnêteté commerciale, architecture et conformité : [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).

@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { track } from "@/lib/analytics";
-import { OFFER_CHOICES, buildConfigMessage, computeQuote, type OfferChoice } from "@/lib/pricing";
+import { OFFER_CHOICES, TEXT_MAX, buildConfigMessage, computeQuote, isTextValid, sanitizeText, type OfferChoice } from "@/lib/pricing";
 import { whatsappUrl } from "@/lib/whatsapp";
 import Cta from "./Cta";
 import { IconCheck } from "./Icons";
@@ -10,7 +10,8 @@ import { useI18n } from "./I18n";
 import SupportPreview from "./SupportPreview";
 
 /**
- * Configurateur : trois offres, toutes par paire (plaques 283, supports de plaque allemande 87, les deux 370).
+ * Configurateur : trois offres par paire (plaque seule 283, plaque + support 370, plaque + support personnalisé 405).
+ * Les supports ne se vendent jamais seuls ; la personnalisation (texte libre) ne concerne que les supports.
  * Tous les prix viennent de lib/config.ts (PRICING) via lib/pricing.ts.
  */
 export default function Configurator() {
@@ -20,7 +21,11 @@ export default function Configurator() {
   const cur = t.offer.currency;
   const uid = useId().replace(/:/g, "");
   const [offer, setOffer] = useState<OfferChoice>("plates");
+  const [text, setText] = useState("");
   const quote = computeQuote(offer);
+  const custom = offer === "custom";
+  const textOk = !custom || isTextValid(text);
+  const textClean = sanitizeText(text).trim();
   const money = (n: number) => `${n} ${cur}`;
   const choose = (o: OfferChoice) => {
     setOffer(o);
@@ -50,8 +55,13 @@ export default function Configurator() {
                       <span aria-hidden="true" className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition-colors ${on ? "border-lime bg-lime text-midnight" : "border-white/30 text-transparent"}`}>{on ? <IconCheck width={16} height={16} strokeWidth={3.2} /> : <span className="text-xs font-extrabold text-white/40">{i + 1}</span>}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-xl font-extrabold tracking-tight">{c.options[o].name}</span>
-                        {hasGerman(o) && <span className="mt-0.5 block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-ash/80" data-testid={`option-${o}-original`}>{g.mention}</span>}
                         <span className="mt-1 block text-ash">{c.options[o].desc}</span>
+                        {hasGerman(o) && (
+                          <span className="mt-2 block">
+                            <span className="block text-base font-bold">{g.name}</span>
+                            <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-ash/70" data-testid={`option-${o}-original`}>{g.mention}</span>
+                          </span>
+                        )}
                         <span dir="auto" className="mt-2 block text-lg font-extrabold text-lime tabular-nums" data-testid={`option-${o}-price`}>{c.priceDetail[o]}</span>
                       </span>
                     </label>
@@ -59,23 +69,53 @@ export default function Configurator() {
                 })}
               </div>
             </fieldset>
+
+            {custom && (
+              <div className="mt-6 rounded-2xl border border-line bg-midnight/60 p-5 sm:p-6" data-testid="text-picker">
+                <h3 className="text-lg font-extrabold">{c.textTitle}</h3>
+                <p className="mt-1 text-ash">{c.textHelp}</p>
+                <label htmlFor={`${uid}-text`} className="mt-4 block text-sm font-bold">{c.textLabel}</label>
+                <input
+                  id={`${uid}-text`}
+                  data-testid="custom-text"
+                  type="text"
+                  value={text}
+                  maxLength={TEXT_MAX}
+                  autoComplete="off"
+                  placeholder={c.textPh}
+                  aria-invalid={!textOk && text !== ""}
+                  aria-describedby={`${uid}-text-note`}
+                  onChange={(e) => setText(sanitizeText(e.target.value))}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-midnight px-4 py-3.5 text-base text-white placeholder:text-white/35 hover:border-white/30 focus:border-lime focus:outline-none focus:ring-2 focus:ring-lime/30 aria-[invalid=true]:border-[#ff9b8f]"
+                />
+                {!textOk && text !== "" && <p role="alert" className="mt-2 text-sm text-[#ff9b8f]">{c.textRequired}</p>}
+                <p id={`${uid}-text-note`} className="mt-3 text-sm text-ash">{c.textNote}</p>
+              </div>
+            )}
           </Reveal>
 
           <Reveal delay={0.1} className="lg:col-span-5 lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-3xl border border-line bg-midnight shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9)]" data-testid="config-summary">
               <div className="bg-[radial-gradient(70%_80%_at_50%_0%,#2f3943_0%,#14181d_60%,#090B0E_100%)] p-5 sm:p-6">
-                <SupportPreview offer={offer} uid={`${uid}main`} label={c.previewAria} />
+                <SupportPreview offer={offer} text={custom ? textClean : ""} uid={`${uid}main`} label={c.previewAria} />
                 <p className="mt-2 text-center text-xs font-bold uppercase tracking-wider text-ash/80">{t.specimen} — {c.previewNote}</p>
               </div>
               <div className="p-5 sm:p-7">
                 <h3 className="text-sm font-extrabold uppercase tracking-[0.16em] text-ash">{c.summaryTitle}</h3>
                 <dl className="mt-4 space-y-3 text-lg" aria-live="polite">
-                  {quote.plates !== null && <div className="flex items-baseline justify-between gap-4"><dt>{c.lines.plates}</dt><dd dir="ltr" className="font-extrabold tabular-nums" data-testid="line-plate">{money(quote.plates)}</dd></div>}
-                  {quote.supports !== null && (
+                  {quote.baseKind === "plates" ? (
+                    <div className="flex items-baseline justify-between gap-4"><dt>{c.lines.plates}</dt><dd dir="ltr" className="font-extrabold tabular-nums" data-testid="line-plate">{money(quote.base)}</dd></div>
+                  ) : (
                     <div className="flex items-baseline justify-between gap-4">
-                      <dt>{c.lines.supports}<span className="mt-0.5 block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-ash/80">{g.mention}</span></dt>
-                      <dd dir="ltr" className="font-extrabold tabular-nums" data-testid="line-support">{money(quote.supports)}</dd>
+                      <dt>{c.lines.bundle}<span className="mt-1 block text-sm font-bold">{g.name}</span><span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-ash/70">{g.mention}</span></dt>
+                      <dd dir="ltr" className="font-extrabold tabular-nums" data-testid="line-bundle">{money(quote.base)}</dd>
                     </div>
+                  )}
+                  {quote.customFee !== null && (
+                    <>
+                      <div className="flex items-baseline justify-between gap-4"><dt>{c.lines.fee}</dt><dd dir="ltr" className="font-extrabold tabular-nums" data-testid="line-fee">+{money(quote.customFee)}</dd></div>
+                      <div className="flex items-baseline justify-between gap-4"><dt>{c.lines.text}</dt><dd className="text-end font-extrabold break-words" data-testid="line-text">{textClean || "—"}</dd></div>
+                    </>
                   )}
                   <div className="border-t border-line pt-4">
                     <div className="flex items-baseline justify-between gap-4">
@@ -85,7 +125,11 @@ export default function Configurator() {
                   </div>
                 </dl>
                 <div className="mt-6">
-                  <Cta href={whatsappUrl(buildConfigMessage(lang, offer))} id={`config_order_${offer}`} className="w-full">{c.cta}</Cta>
+                  {textOk ? (
+                    <Cta href={whatsappUrl(buildConfigMessage(lang, offer, textClean))} id={`config_order_${offer}`} className="w-full">{c.cta}</Cta>
+                  ) : (
+                    <button type="button" disabled className="min-h-[3.25rem] w-full cursor-not-allowed rounded-full border-2 border-white/15 px-5 py-3 text-base font-bold text-white/50">{c.ctaNeedText}</button>
+                  )}
                 </div>
                 <ul className="mt-5 space-y-2 text-sm text-ash">
                   {[c.verify, c.visibility, c.delivery].map((x) => (

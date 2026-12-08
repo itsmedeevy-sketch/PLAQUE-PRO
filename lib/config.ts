@@ -38,7 +38,7 @@ export const TRUTH = {
 } as const;
 
 /** Ancres de navigation (les libellés viennent de lib/i18n.ts, dans le même ordre). */
-export const NAV_HREFS = ["#accueil", "#offre", "#modeles", "#commander", "#faq", "#contact"] as const;
+export const NAV_HREFS = ["#accueil", "#offre", "#commander", "#faq", "#contact"] as const;
 /** Index du lien « Contact » dans la navigation (CTA de l'en-tête). */
 export const NAV_CONTACT = NAV_HREFS.length - 1;
 
@@ -46,14 +46,18 @@ export const NAV_CONTACT = NAV_HREFS.length - 1;
  * TARIFS : UNE SEULE SOURCE DE VÉRITÉ. Tout prix affiché (accueil, FAQ, configurateur, résumé,
  * message WhatsApp, données structurées) est calculé à partir de ces valeurs.
  * TOUS les prix sont par PAIRE complète (2 plaques ; 2 supports).
- * Trois offres seulement : paire de plaques (283), paire de supports de plaque allemande (87), les deux (370).
+ * Trois offres seulement : plaque seule (283), plaque + support (283 + 87 = 370),
+ * plaque + support personnalisé (370 + 35 = 405). Les supports ne se vendent JAMAIS seuls :
+ * `supports` n'est que la part « supports » de l'offre plaque + support et n'est jamais affichée seule.
  */
 export const PRICING = {
   currency: "DH",
   /** Paire de plaques (avant + arrière) */
   plates: 283,
-  /** Paire de supports de plaque allemande (2 supports) */
+  /** Part « paire de supports » de l'offre plaque + support (jamais vendue seule) */
   supports: 87,
+  /** Supplément de personnalisation du texte des supports */
+  customFee: 35,
 } as const;
 
 /**
@@ -65,7 +69,6 @@ export const PRICING = {
 export const OFFER = {
   price: PRICING.plates,
   currency: "DH",
-  /** modèles de la grille sur lesquels le prix de la paire est rappelé (la paire = plaque avant + arrière) */
   appliesTo: ["auto"],
 } as const;
 
