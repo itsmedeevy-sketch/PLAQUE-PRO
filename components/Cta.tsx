@@ -2,6 +2,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { track, type TrackEvent } from "@/lib/analytics";
+import { REF_KEY, withRef } from "@/lib/attribution";
+import { useI18n } from "./I18n";
 import { IconArrow, WhatsAppBadge } from "./Icons";
 
 type Variant = "primary" | "outline" | "light" | "dark" | "outlineDark";
@@ -24,15 +26,21 @@ interface Props {
   className?: string;
   event?: TrackEvent;
   onClick?: () => void;
+  /** paramètres d'événement supplémentaires (offre, valeur, devise) — jamais de donnée personnelle */
+  trackParams?: Record<string, string | number | boolean>;
   /** flèche animée (liens internes) */
   arrow?: boolean;
 }
 
-export default function Cta({ href, children, variant = "primary", id, className = "", event, onClick, arrow = false }: Props) {
+export default function Cta({ href, children, variant = "primary", id, className = "", event, onClick, arrow = false, trackParams }: Props) {
+  const { t } = useI18n();
   const isWa = href.startsWith("https://wa.me");
   const cls = `group btn-shine relative inline-flex min-h-[3.25rem] items-center justify-center gap-2 min-[400px]:gap-2.5 overflow-hidden rounded-full border-2 px-4 py-3.5 text-center min-[400px]:px-5 sm:px-7 text-[0.92rem] min-[400px]:text-base font-bold transition-all duration-300 ease-out active:scale-[0.97] ${styles[variant]} ${className}`;
-  const handle = () => {
-    track(event ?? (isWa ? "whatsapp_click" : "cta_click"), { cta: id });
+  const handle = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    track(event ?? (isWa ? "whatsapp_click" : "cta_click"), { cta: id, ...trackParams });
+    if (isWa) {
+      try { e.currentTarget.href = withRef(href, sessionStorage.getItem(REF_KEY) ?? "", t.whatsapp.refLabel); } catch { /* lien d'origine conservé */ }
+    }
     onClick?.();
   };
   const inner = (

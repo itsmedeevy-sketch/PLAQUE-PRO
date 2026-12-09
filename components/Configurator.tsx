@@ -29,7 +29,7 @@ export default function Configurator() {
   const money = (n: number) => `${n} ${cur}`;
   const choose = (o: OfferChoice) => {
     setOffer(o);
-    track("model_select", { model: `config_${o}` });
+    track("view_content", { offer: o, value: computeQuote(o).total, currency: "MAD" });
   };
   const hasGerman = (o: OfferChoice) => o !== "plates";
 
@@ -126,7 +126,7 @@ export default function Configurator() {
                 </dl>
                 <div className="mt-6">
                   {textOk ? (
-                    <Cta href={whatsappUrl(buildConfigMessage(lang, offer, textClean))} id={`config_order_${offer}`} className="w-full">{c.cta}</Cta>
+                    <Cta href={whatsappUrl(buildConfigMessage(lang, offer, textClean))} id={`config_order_${offer}`} trackParams={{ offer, value: quote.total, currency: "MAD" }} className="w-full">{c.cta}</Cta>
                   ) : (
                     <button type="button" disabled className="min-h-[3.25rem] w-full cursor-not-allowed rounded-full border-2 border-white/15 px-5 py-3 text-base font-bold text-white/50">{c.ctaNeedText}</button>
                   )}

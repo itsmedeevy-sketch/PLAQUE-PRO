@@ -5,6 +5,7 @@ import Header from "./Header";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
 import Consent from "./Consent";
+import RefCapture from "./RefCapture";
 import MotionRoot from "./motion/MotionRoot";
 
 /** Cadre commun aux deux langues : lien d'évitement, en-tête, contenu, pied de page, WhatsApp, cookies. */
@@ -21,6 +22,7 @@ export default function SiteShell({ lang, children }: { lang: Lang; children: Re
       <Footer lang={lang} />
       <WhatsAppFloat />
       <Consent />
+      <RefCapture />
       </MotionRoot>
     </I18nProvider>
   );

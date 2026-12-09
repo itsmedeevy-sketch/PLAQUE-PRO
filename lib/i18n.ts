@@ -168,6 +168,7 @@ const fr = {
   },
   whatsapp: {
     floatAria: "Discuter sur WhatsApp",
+    refLabel: "Réf",
     general: "Bonjour PLAQUE PRO, je souhaite commander mes plaques d'immatriculation.",
     final: "Bonjour PLAQUE PRO, je souhaite démarrer une demande de plaques. Pouvez-vous me guider ?",
     pro: "Bonjour PLAQUE PRO, je représente une entreprise / un garage et je souhaite commander pour plusieurs véhicules.",
@@ -379,6 +380,7 @@ const ar: Dict = {
   },
   whatsapp: {
     floatAria: "الدردشة عبر واتساب",
+    refLabel: "المرجع",
     general: "السلام عليكم PLAQUE PRO، بغيت نطلب لوحات الترقيم ديالي.",
     final: "مرحبًا PLAQUE PRO، أرغب في بدء طلب لوحات ترقيم. هل يمكنكم إرشادي؟",
     pro: "مرحبًا PLAQUE PRO، أمثّل شركة / مرأبًا وأرغب في الطلب لعدة مركبات.",
