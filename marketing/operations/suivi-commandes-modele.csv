@@ -1,0 +1,3 @@
+date,source_ref,nom_ou_pseudo,telephone,ville,offre,texte_supports,montant_dh,statut,date_confirmation,motif_perte,notes
+2026-12-10,instagram-bio,EXEMPLE,+212600000000,Casablanca,support,,370,commande_confirmee,2026-12-11,,ligne d'exemple à supprimer
+2026-12-10,facebook-ad-a,EXEMPLE 2,+212611111111,Rabat,plates,,283,nouveau,,,ligne d'exemple à supprimer
